@@ -68,6 +68,67 @@
             color: #79b8ff;
         }
 
+        .notifications {
+            display: inline-block;
+            position: relative;
+            margin-left: 25px;
+        }
+
+        .notifications-button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .notifications-count {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+
+        .notifications-dropdown {
+            display: none;
+            position: absolute;
+            top: 30px;
+            right: 0;
+            width: 280px;
+            background: white;
+            color: #333;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            padding: 10px;
+        }
+
+        .notifications:hover .notifications-dropdown,
+        .notifications:focus-within .notifications-dropdown {
+            display: block;
+        }
+
+        .notifications-dropdown a {
+            display: block;
+            color: #26364a;
+            margin: 0;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .notifications-dropdown a:hover {
+            background: #f4f6f9;
+        }
+
+        .notifications-empty {
+            padding: 10px;
+            font-size: 14px;
+        }
+
         main {
             flex: 1;
             max-width: 1000px;
@@ -124,6 +185,31 @@
                             Модерация комментариев
                         </a>
                     @endcan
+
+                    <div class="notifications">
+                        <button type="button" class="notifications-button">
+                            Уведомления
+
+                            @if (Auth::user()->unreadNotifications->count() > 0)
+                                <span class="notifications-count">
+                                    {{ Auth::user()->unreadNotifications->count() }}
+                                </span>
+                            @endif
+                        </button>
+
+                        <div class="notifications-dropdown">
+                            @forelse (Auth::user()->unreadNotifications as $notification)
+                                <a href="{{ route('notifications.show', $notification->id) }}">
+                                    {{ $notification->data['message'] ?? 'Новое уведомление' }}:
+                                    {{ $notification->data['article_title'] ?? 'Статья' }}
+                                </a>
+                            @empty
+                                <div class="notifications-empty">
+                                    Нет новых уведомлений
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
 
                     <span>Привет, {{ Auth::user()->name }}!</span>
 

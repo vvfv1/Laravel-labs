@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CommentController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotificationController;
 
 // Главная страница
 Route::get('/', [MainController::class, 'index'])->name('home');
@@ -58,6 +59,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Удаление комментария
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
         ->name('comments.destroy');
+
+    // Просмотр уведомления и отметка о прочтении
+    Route::get('/notifications/{notification}', [NotificationController::class, 'show'])
+        ->name('notifications.show');
 
     // Панель модерации — только для модератора
     Route::middleware('can:moderate-comments')->group(function () {
