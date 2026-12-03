@@ -19,18 +19,9 @@ Route::get('/about', function () {
 // Страница "Контакты"
 Route::get('/contacts', function () {
     $contacts = [
-        [
-            'name' => 'Email',
-            'value' => 'vvfv1@yandex.ru'
-        ],
-        [
-            'name' => 'Телефон',
-            'value' => '+7 (912) 326-01-28'
-        ],
-        [
-            'name' => 'Адрес',
-            'value' => 'Москва, Россия'
-        ]
+        ['name' => 'Email', 'value' => 'vvfv1@yandex.ru'],
+        ['name' => 'Телефон', 'value' => '+7 (912) 326-01-28'],
+        ['name' => 'Адрес', 'value' => 'Москва, Россия']
     ];
 
     return view('contacts', [
@@ -38,15 +29,11 @@ Route::get('/contacts', function () {
     ]);
 })->name('contacts');
 
-// Регистрация
-Route::get('/signin', [AuthController::class, 'create']);
-Route::post('/signin', [AuthController::class, 'registration']);
-
-// Новости — доступны всем
+// Новости
 Route::get('/articles', [ArticleController::class, 'index'])
     ->name('articles.index');
 
-// Операции с новостями и комментариями — только для авторизованных
+// Операции для авторизованных пользователей
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/articles/create', [ArticleController::class, 'create'])
@@ -72,22 +59,38 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
         ->name('comments.destroy');
 
+    // Панель модерации — только для модератора
+    Route::middleware('can:moderate-comments')->group(function () {
+
+        Route::get('/moderation/comments', [CommentController::class, 'moderationIndex'])
+            ->name('comments.moderation');
+
+        // Принять комментарий
+        Route::patch('/moderation/comments/{comment}/approve', [CommentController::class, 'approve'])
+            ->name('comments.approve');
+
+        // Отклонить комментарий
+        Route::delete('/moderation/comments/{comment}/reject', [CommentController::class, 'reject'])
+            ->name('comments.reject');
+    });
+
     // Выход из аккаунта
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 });
 
-// Просмотр отдельной новости — доступен всем
+// Просмотр отдельной новости
 Route::get('/articles/{article}', [ArticleController::class, 'show'])
     ->name('articles.show');
 
-// Регистрация и авторизация
+// Регистрация
 Route::get('/register', [AuthController::class, 'showRegistrationForm'])
     ->name('register');
 
 Route::post('/register', [AuthController::class, 'register'])
     ->name('register.store');
 
+// Авторизация
 Route::get('/login', [AuthController::class, 'showLoginForm'])
     ->name('login');
 

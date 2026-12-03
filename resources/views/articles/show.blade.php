@@ -34,10 +34,10 @@
         </p>
     @endif
 
-    @if ($article->comments->isEmpty())
+    @if ($comments->isEmpty())
         <p>Пока нет комментариев.</p>
     @else
-        @foreach ($article->comments as $comment)
+        @foreach ($comments as $comment)
             <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
 
                 <p>

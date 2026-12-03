@@ -117,6 +117,12 @@
                         <a href="{{ route('articles.create') }}">Создать новость</a>
                     @endcan
 
+                    @can('moderate-comments')
+                        <a href="{{ route('comments.moderation') }}">
+                            Модерация комментариев
+                        </a>
+                    @endcan
+
                     <span>Привет, {{ Auth::user()->name }}!</span>
 
                     <form action="{{ route('logout') }}" method="POST">

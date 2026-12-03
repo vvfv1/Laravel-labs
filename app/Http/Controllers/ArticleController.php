@@ -35,13 +35,10 @@ class ArticleController extends Controller
             'image' => 'nullable|url|max:255',
         ]);
 
-        // Сохраняем статью в базе данных
         $article = Article::create($validated);
 
-        // Получаем адрес электронной почты модератора из .env
         $moderatorEmail = env('MAIL_MODERATOR_ADDRESS');
 
-        // Отправляем уведомление модератору
         if ($moderatorEmail) {
             Mail::to($moderatorEmail)->send(
                 new NewArticleMail($article)
@@ -55,7 +52,12 @@ class ArticleController extends Controller
 
     public function show(Article $article)
     {
-        return view('articles.show', compact('article'));
+        $comments = $article->comments()
+            ->where('is_approved', true)
+            ->with('user')
+            ->get();
+
+        return view('articles.show', compact('article', 'comments'));
     }
 
     public function edit(Article $article)

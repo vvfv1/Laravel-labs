@@ -26,5 +26,9 @@ class AuthServiceProvider extends ServiceProvider
 
             return null;
         });
+
+        Gate::define('moderate-comments', function (User $user) {
+            return $user->hasRole('moderator');
+        });
     }
 }
