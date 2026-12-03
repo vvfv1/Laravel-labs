@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class ArticleController extends Controller
@@ -36,8 +36,11 @@ class ArticleController extends Controller
 
         $article = Article::create($validated);
 
-        // Отправляем задание в очередь
+        // Отправляем письмо через очередь
         VeryLongJob::dispatch($article);
+
+        // Отправляем событие о новой статье
+        event(new NewArticleEvent($article));
 
         return redirect()
             ->route('articles.index')
