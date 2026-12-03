@@ -86,6 +86,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Просмотр отдельной новости
 Route::get('/articles/{article}', [ArticleController::class, 'show'])
+    ->middleware('track.article.views')
     ->name('articles.show');
 
 // Регистрация
