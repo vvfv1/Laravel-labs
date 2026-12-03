@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\NewArticleMail;
+use App\Jobs\VeryLongJob;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -37,13 +36,8 @@ class ArticleController extends Controller
 
         $article = Article::create($validated);
 
-        $moderatorEmail = env('MAIL_MODERATOR_ADDRESS');
-
-        if ($moderatorEmail) {
-            Mail::to($moderatorEmail)->send(
-                new NewArticleMail($article)
-            );
-        }
+        // Отправляем задание в очередь
+        VeryLongJob::dispatch($article);
 
         return redirect()
             ->route('articles.index')
