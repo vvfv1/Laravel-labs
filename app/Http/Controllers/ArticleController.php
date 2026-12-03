@@ -9,12 +9,17 @@ use App\Models\User;
 use App\Notifications\NewArticleNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Cache;
 
 class ArticleController extends Controller
 {
     public function index()
     {
-        $articles = Article::paginate(5);
+        $page = request()->get('page', 1);
+
+        $articles = Cache::remember('articles_page_' . $page, 3600, function () {
+            return Article::paginate(5);
+        });
 
         return view('articles.index', compact('articles'));
     }
@@ -53,6 +58,13 @@ class ArticleController extends Controller
         // Отправляем уведомления читателям
         Notification::send($readers, new NewArticleNotification($article));
 
+        // Удаляем кэш всех страниц новостей
+        $totalPages = (int) ceil(Article::count() / 5);
+
+        for ($page = 1; $page <= $totalPages; $page++) {
+            Cache::forget('articles_page_' . $page);
+        }
+
         return redirect()
             ->route('articles.index')
             ->with('success', 'Новость успешно добавлена!');
@@ -60,10 +72,20 @@ class ArticleController extends Controller
 
     public function show(Article $article)
     {
-        $comments = $article->comments()
-            ->where('is_approved', true)
-            ->with('user')
-            ->get();
+        $data = Cache::rememberForever('article_' . $article->id, function () use ($article) {
+            $comments = $article->comments()
+                ->where('is_approved', true)
+                ->with('user')
+                ->get();
+
+            return [
+                'article' => $article,
+                'comments' => $comments,
+            ];
+        });
+
+        $article = $data['article'];
+        $comments = $data['comments'];
 
         return view('articles.show', compact('article', 'comments'));
     }
@@ -88,6 +110,9 @@ class ArticleController extends Controller
 
         $article->update($validated);
 
+        // Полностью очищаем кэш
+        Cache::flush();
+
         return redirect()
             ->route('articles.index')
             ->with('success', 'Новость успешно обновлена!');
@@ -98,6 +123,9 @@ class ArticleController extends Controller
         $this->authorize('delete', $article);
 
         $article->delete();
+
+        // Полностью очищаем кэш
+        Cache::flush();
 
         return redirect()
             ->route('articles.index')
